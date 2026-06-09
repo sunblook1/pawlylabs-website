@@ -1,0 +1,567 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pawly Labs | Smart Pet Product Sourcing</title>
+    <style>
+        /* =========================================
+           CSS 变量 (定义全局颜色和间距)
+           ========================================= */
+        :root {
+            --deep-blue: #0a1f3f;
+            --orange: #f97316;
+            --orange-hover: #ea580c;
+            --blue-hover: #07162d;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --bg-gray: #f8fafc;
+            --white: #ffffff;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text-dark);
+            background-color: var(--white);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 16px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* =========================================
+           排版 & 按钮
+           ========================================= */
+        h1, h2, h3, h4 {
+            color: var(--deep-blue);
+            line-height: 1.2;
+            font-weight: 700;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 2rem;
+            font-size: 1.125rem;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .btn-blue {
+            background-color: var(--deep-blue);
+            color: var(--white);
+        }
+
+        .btn-blue:hover {
+            background-color: var(--blue-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(10, 31, 63, 0.2);
+        }
+
+        .btn-orange {
+            background-color: var(--orange);
+            color: var(--white);
+        }
+
+        .btn-orange:hover {
+            background-color: var(--orange-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(249, 115, 22, 0.3);
+        }
+
+        /* =========================================
+           导航栏
+           ========================================= */
+        nav {
+            position: sticky;
+            top: 0;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 1.5rem 0;
+            z-index: 1000;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        nav .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--deep-blue);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+        }
+
+        .nav-links a {
+            font-weight: 600;
+            color: var(--text-light);
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--orange);
+        }
+
+        /* =========================================
+           轻量级复制成功提示 (Toast)
+           ========================================= */
+        #toast {
+            visibility: hidden;
+            min-width: 280px;
+            background-color: var(--text-dark);
+            color: var(--white);
+            text-align: center;
+            border-radius: 8px;
+            padding: 16px;
+            position: fixed;
+            z-index: 9999;
+            left: 50%;
+            bottom: 20px;
+            transform: translateX(-50%);
+            font-size: 1rem;
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: opacity 0.3s, bottom 0.3s;
+        }
+
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 40px; /* 弹出时向上浮动 */
+        }
+
+        /* =========================================
+           英雄区 (Hero)
+           ========================================= */
+        .hero {
+            padding: 6rem 0;
+            background-color: var(--white);
+        }
+
+        .hero-inner {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .hero-text h1 {
+            font-size: 3.5rem;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-text p {
+            font-size: 1.25rem;
+            color: var(--text-light);
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-image img {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            object-fit: cover;
+            aspect-ratio: 4/3;
+            width: 100%;
+        }
+
+        /* =========================================
+           服务区 (Services)
+           ========================================= */
+        .services {
+            padding: 6rem 0;
+            background-color: var(--bg-gray);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background-color: var(--white);
+            padding: 3rem 2rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #f1f5f9;
+            height: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .card p {
+            color: var(--text-light);
+            font-size: 1.05rem;
+        }
+
+        /* =========================================
+           关于我们 (About)
+           ========================================= */
+        .about {
+            padding: 8rem 0;
+            background-color: var(--white);
+        }
+
+        .about-inner {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .about-image img {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            object-fit: cover;
+            aspect-ratio: 4/3;
+            width: 100%;
+        }
+
+        .about-text h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .about-text p {
+            font-size: 1.125rem;
+            color: var(--text-light);
+            margin-bottom: 2rem;
+        }
+
+        .tags {
+            display: inline-block;
+            background-color: var(--bg-gray);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            color: var(--deep-blue);
+            font-size: 0.95rem;
+            border-left: 4px solid var(--orange);
+        }
+
+        /* =========================================
+           信任数据区 (Trust)
+           ========================================= */
+        .trust {
+            padding: 5rem 0;
+            background-color: var(--bg-gray);
+            text-align: center;
+            border-top: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .trust-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .trust-item h4 {
+            font-size: 3rem;
+            color: var(--orange);
+            margin-bottom: 0.5rem;
+        }
+
+        .trust-item p {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--deep-blue);
+        }
+
+        /* =========================================
+           联系行动区 (CTA)
+           ========================================= */
+        .contact {
+            padding: 8rem 0;
+            background-color: var(--deep-blue);
+            text-align: center;
+            color: var(--white);
+        }
+
+        .contact h2 {
+            font-size: 3rem;
+            color: var(--white);
+            margin-bottom: 1rem;
+        }
+
+        .contact p {
+            font-size: 1.25rem;
+            color: #94a3b8;
+            margin-bottom: 2.5rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .email-note {
+            margin-top: 1.5rem;
+            font-size: 1rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        /* =========================================
+           页脚 (Footer)
+           ========================================= */
+        footer {
+            padding: 2rem 0;
+            background-color: var(--white);
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* =========================================
+           响应式设计核心 (适配 iPad 及手机端)
+           ========================================= */
+        @media (max-width: 992px) {
+            .hero-inner, .about-inner {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 3rem;
+            }
+            .hero h1 { font-size: 3rem; }
+            .hero-text p {
+                max-width: 100%;
+                margin: 0 auto 2rem auto;
+            }
+            .about-inner {
+                display: flex;
+                flex-direction: column-reverse; 
+            }
+            .about-text h2 { font-size: 2.2rem; }
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 0 1.5rem; }
+            nav .container { flex-direction: column; gap: 1rem; }
+            .nav-links { gap: 1.5rem; font-size: 0.95rem; }
+            .hero { padding: 3rem 0 4rem; }
+            .hero h1 { font-size: 2.2rem; }
+            .hero-text p { font-size: 1.1rem; }
+            .btn { width: 100%; }
+            .services { padding: 4rem 0; }
+            .services-grid { gap: 1.5rem; }
+            .card { padding: 2rem 1.5rem; }
+            .about { padding: 4rem 0; }
+            .about-text h2 { font-size: 1.8rem; }
+            .about-text p { font-size: 1rem; }
+            .tags { font-size: 0.85rem; padding: 0.8rem 1rem; line-height: 1.8; }
+            .trust { padding: 3rem 0; }
+            .trust-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+            .trust-item h4 { font-size: 2.5rem; }
+            .contact { padding: 4rem 0; }
+            .contact h2 { font-size: 2rem; }
+            .contact p { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 轻量级提示框 (Toast) -->
+    <div id="toast">✅ Email copied to clipboard!</div>
+
+    <!-- 顶部导航 -->
+    <nav>
+        <div class="container">
+            <div class="logo">Pawly Labs 🐾</div>
+            <div class="nav-links">
+                <a href="#services">Services</a>
+                <a href="#about">About</a>
+                <a href="#contact">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 英雄区 (Hero) -->
+    <section id="hero" class="hero">
+        <div class="container hero-inner">
+            <div class="hero-text">
+                <h1>Smart Pet Product Sourcing, Simplified.</h1>
+                <p>We connect pet brands with Asia's most innovative factories. No guesswork. No chaos. Just products that win.</p>
+                <!-- 重点：href 触发邮件客户端，onclick 触发复制脚本 -->
+                <a href="mailto:hello@pawlylabs.com" class="btn btn-blue" onclick="copyEmailAndNotify()">Book a Free Sourcing Audit &rarr;</a>
+            </div>
+            <div class="hero-image">
+                <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=800&q=80" alt="Dog and owner looking at each other, representing smart pet care">
+            </div>
+        </div>
+    </section>
+
+    <!-- 核心服务 (Services) -->
+    <section id="services" class="services">
+        <div class="container">
+            <div class="services-grid">
+                <!-- 卡片 1 -->
+                <div class="card">
+                    <div class="card-icon">🔍</div>
+                    <h3>Factory Matching</h3>
+                    <p>We tap our vetted network to find the right smart pet product factory for your brand. No random Alibaba searches.</p>
+                </div>
+                <!-- 卡片 2 -->
+                <div class="card">
+                    <div class="card-icon">🛡️</div>
+                    <h3>Quality Control</h3>
+                    <p>From material inspection to Western certification compliance, we make sure your products are market-ready.</p>
+                </div>
+                <!-- 卡片 3 -->
+                <div class="card">
+                    <div class="card-icon">🚀</div>
+                    <h3>Speed to Market</h3>
+                    <p>Our AI-driven process cuts sourcing timelines by 40%, so you can launch while trends are hot.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 关于我们 (About) -->
+    <section id="about" class="about">
+        <div class="container about-inner">
+            <div class="about-image">
+                <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=800&q=80" alt="Professional team working in an office">
+            </div>
+            <div class="about-text">
+                <h2>We're Your Boots on the Ground.</h2>
+                <p>Pawly Labs was built to solve one problem: the chaos of cross-border pet product sourcing. We specialize in smart pet products — automatic feeders, GPS trackers, interactive toys — and work exclusively with factories pushing real innovation. No faceless middlemen. No language barriers. Just a partner who understands both Western pet brands and Asian manufacturing.</p>
+                <div class="tags">
+                    Feeders &bull; Trackers &bull; Toys &bull; Health Tech
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 信任数据背书 (Trust) -->
+    <section class="trust">
+        <div class="container trust-grid">
+            <div class="trust-item">
+                <h4>50+</h4>
+                <p>Vetted Factories</p>
+            </div>
+            <div class="trust-item">
+                <h4>40%</h4>
+                <p>Faster Sourcing</p>
+            </div>
+            <div class="trust-item">
+                <h4>100%</h4>
+                <p>QC Inspection</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 底部行动呼吁 (Contact) -->
+    <section id="contact" class="contact">
+        <div class="container">
+            <h2>Let's Build Your Next Bestseller.</h2>
+            <p>We offer a free 15-minute sourcing audit for qualified brands. No strings attached.</p>
+            <!-- 重点：href 触发邮件客户端，onclick 触发复制脚本 -->
+            <a href="mailto:hello@pawlylabs.com" class="btn btn-orange" onclick="copyEmailAndNotify()">Get Your Free Audit &rarr;</a>
+            <div class="email-note">hello@pawlylabs.com</div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            &copy; 2025 Pawly Labs. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- JavaScript：处理复制到剪贴板并显示提示 -->
+    <script>
+        function copyEmailAndNotify() {
+            const email = "hello@pawlylabs.com";
+            
+            // 尝试使用现代浏览器 Clipboard API 进行复制
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(email).then(showToast);
+            } else {
+                // 兼容旧版浏览器或本地文件打开时的后备方案
+                let textArea = document.createElement("textarea");
+                textArea.value = email;
+                // 将输入框移出屏幕外以防页面跳动
+                textArea.style.position = "fixed";
+                textArea.style.left = "-999999px";
+                textArea.style.top = "-999999px";
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast();
+                } catch (err) {
+                    console.error('Failed to copy email', err);
+                }
+                textArea.remove();
+            }
+        }
+
+        // 控制提示框显示和隐藏的函数
+        function showToast() {
+            let toast = document.getElementById("toast");
+            toast.className = "show";
+            // 3秒后自动消失
+            setTimeout(function() {
+                toast.className = toast.className.replace("show", "");
+            }, 3000);
+        }
+    </script>
+
+</body>
+</html>
